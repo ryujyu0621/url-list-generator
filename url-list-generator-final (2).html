@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルなURLリスト生成ツール</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        h1 {
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .description {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .container {
+            margin-bottom: 30px;
+        }
+        .url-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .url-item {
+            display: flex;
+            gap: 10px;
+        }
+        .url-item input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .url-input {
+            flex: 3;
+        }
+        .name-input {
+            flex: 2;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .remove-btn {
+            background-color: #f44336;
+            padding: 8px 12px;
+        }
+        .remove-btn:hover {
+            background-color: #d32f2f;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .add-btn {
+            background-color: #2196F3;
+        }
+        .add-btn:hover {
+            background-color: #0b7dda;
+        }
+        .generate-btn {
+            min-width: 120px;
+        }
+        .result {
+            margin-top: 30px;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 20px;
+        }
+        .preview {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .preview ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .preview li {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        .preview a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+        .preview a:hover {
+            text-decoration: underline;
+        }
+        .code-container {
+            margin-top: 20px;
+        }
+        .code-container textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            font-family: monospace;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .copy-btn {
+            background-color: #607d8b;
+            margin-top: 10px;
+        }
+        .copy-btn:hover {
+            background-color: #455a64;
+        }
+        .error {
+            color: #f44336;
+            margin-bottom: 10px;
+        }
+        .help-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        .import-export {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+        .file-input-container {
+            margin-bottom: 15px;
+        }
+        .file-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .import-export h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .save-load-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .reflect-btn {
+            background-color: #28a745;
+        }
+        .reflect-btn:hover {
+            background-color: #218838;
+        }
+        .download-btn {
+            background-color: #6c757d;
+            margin-left: 10px;
+        }
+        .download-btn:hover {
+            background-color: #5a6268;
+        }
+        .json-output {
+            margin-top: 20px;
+        }
+        .json-output textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            font-family: monospace;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>シンプルなURLリスト生成ツール</h1>
+    
+    <div class="description">
+        <p>このツールは、URLとタイトルを入力してHTMLのリンクリストを簡単に生成できます。生成されたHTMLコードはウェブサイトやドキュメントに貼り付けることができます。</p>
+    </div>
+    
+    <div class="import-export">
+        <h3>JSONデータの読み込み</h3>
+        <div class="file-input-container">
+            <input type="file" id="file-input" class="file-input" accept=".json" />
+            <div class="help-text">※ JSONファイルを選択すると自動的に読み込まれ、下のリストに反映されます（重複は自動でスキップされます）</div>
+        </div>
+        <div class="save-load-buttons">
+            <button class="reflect-btn" id="reflect-btn">現在のリストにJSONを反映</button>
+        </div>
+        <div class="success-message" id="reflect-success">JSONデータが反映されました！</div>
+    </div>
+    
+    <div class="container">
+        <h2>URLとタイトルを入力</h2>
+        
+        <div class="url-list" id="url-list">
+            <div class="url-item">
+                <input type="text" class="url-input" placeholder="URL（例: https://example.com）">
+                <input type="text" class="name-input" placeholder="タイトル（例: Example Website）">
+                <button class="remove-btn">削除</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="add-btn" id="add-btn">項目を追加</button>
+            <button class="generate-btn" id="generate-btn">リスト生成</button>
+        </div>
+        
+        <div class="help-text">
+            <p>※ URLの先頭に http:// または https:// がない場合は自動的に https:// が追加されます</p>
+            <p>※ タイトルが空の場合、URLのドメイン名がタイトルとして使用されます</p>
+        </div>
+    </div>
+    
+    <div class="result" id="result" style="display: none;">
+        <h2>生成されたリンクリスト</h2>
+        
+        <div class="preview" id="preview"></div>
+        
+        <div class="code-container">
+            <h3>HTMLコード</h3>
+            <p>以下のHTMLコードをウェブサイトやドキュメントに貼り付けることができます。</p>
+            <textarea id="code-output" readonly></textarea>
+            <button class="copy-btn" id="copy-btn">HTMLコードをコピー</button>
+            <button class="download-btn" id="download-html-btn">HTMLをダウンロード</button>
+            <div class="success-message" id="copy-success">HTMLコードがクリップボードにコピーされました！</div>
+        </div>
+        
+        <div class="json-output">
+            <h3>JSONデータ</h3>
+            <p>以下のJSONデータを他のアプリケーションで使用することができます。</p>
+            <textarea id="json-output" readonly></textarea>
+            <button class="copy-btn" id="copy-json-btn">JSONデータをコピー</button>
+            <button class="download-btn" id="download-json-btn">JSONをダウンロード</button>
+            <div class="success-message" id="copy-json-success">JSONデータがクリップボードにコピーされました！</div>
+        </div>
+    </div>
+
+    <script>
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 削除ボタンのイベントリスナーを設定
+            setupRemoveButton(document.querySelector('.remove-btn'));
+            
+            // 項目追加ボタン
+            document.getElementById('add-btn').addEventListener('click', addUrlItem);
+            
+            // リスト生成ボタン
+            document.getElementById('generate-btn').addEventListener('click', generateList);
+            
+            // コピーボタン
+            document.getElementById('copy-btn').addEventListener('click', copyCode);
+            document.getElementById('copy-json-btn').addEventListener('click', copyJsonData);
+            
+            // JSON反映ボタン
+            document.getElementById('reflect-btn').addEventListener('click', reflectJson);
+            
+            // ファイル入力の変更イベント（自動反映）
+            document.getElementById('file-input').addEventListener('change', handleFileSelect);
+        });
+
+        // 項目追加関数
+        function addUrlItem() {
+            const container = document.getElementById('url-list');
+            const newItem = document.createElement('div');
+            newItem.className = 'url-item';
+            newItem.innerHTML = `
+                <input type="text" class="url-input" placeholder="URL（例: https://example.com）">
+                <input type="text" class="name-input" placeholder="タイトル（例: Example Website）">
+                <button class="remove-btn">削除</button>
+            `;
+            
+            container.appendChild(newItem);
+            
+            // 削除ボタンのイベントリスナーを設定
+            setupRemoveButton(newItem.querySelector('.remove-btn'));
+        }
+
+        // 削除ボタンの設定
+        function setupRemoveButton(button) {
+            button.addEventListener('click', function() {
+                const item = this.parentElement;
+                const container = document.getElementById('url-list');
+                
+                if (container.children.length > 1) {
+                    container.removeChild(item);
+                } else {
+                    // 最後の1つは削除せず、内容をクリアする
+                    item.querySelector('.url-input').value = '';
+                    item.querySelector('.name-input').value = '';
+                }
+            });
+        }
+
+        // リスト生成関数
+        function generateList() {
+            const items = document.querySelectorAll('.url-item');
+            const linkItems = [];
+            let hasError = false;
+            
+            // 既存のエラーメッセージを削除
+            document.querySelectorAll('.error').forEach(el => el.remove());
+            
+            items.forEach(item => {
+                const urlInput = item.querySelector('.url-input');
+                const nameInput = item.querySelector('.name-name');
+                
+                let url = urlInput.value.trim();
+                const name = item.querySelector('.name-input').value.trim();
+                
+                if (url) {
+                    // URLの先頭に http:// または https:// がない場合は追加
+                    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                        url = 'https://' + url;
+                        urlInput.value = url;
+                    }
+                    
+                    try {
+                        new URL(url); // URLの形式チェック
+                        
+                        // タイトルが空の場合はドメイン名を使用
+                        let displayName = name;
+                        if (!displayName) {
+                            const urlObj = new URL(url);
+                            displayName = urlObj.hostname.replace(/^www\./, '');
+                        }
+                        
+                        linkItems.push({
+                            name: displayName,
+                            url: url
+                        });
+                    } catch (e) {
+                        // 無効なURLの場合はエラー表示
+                        urlInput.style.borderColor = 'red';
+                        
+                        const errorMsg = document.createElement('div');
+                        errorMsg.className = 'error';
+                        errorMsg.textContent = '無効なURL形式です';
+                        item.appendChild(errorMsg);
+                        
+                        hasError = true;
+                    }
+                }
+            });
+            
+            if (!hasError && linkItems.length > 0) {
+                displayLinkList(linkItems);
+                document.getElementById('result').style.display = 'block';
+                
+                // 結果エリアまでスクロール
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+            } else if (linkItems.length === 0) {
+                alert('少なくとも1つの有効なURLを入力してください。');
+            }
+        }
+
+        // リンクリスト表示関数
+        function displayLinkList(linkItems) {
+            const previewContainer = document.getElementById('preview');
+            const codeOutput = document.getElementById('code-output');
+            const jsonOutput = document.getElementById('json-output');
+            
+            // プレビュー用のHTMLを生成
+            const ul = document.createElement('ul');
+            
+            linkItems.forEach(item => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.textContent = item.name;
+                a.target = '_blank'; // 新しいタブでリンクを開く
+                li.appendChild(a);
+                ul.appendChild(li);
+            });
+            
+            // プレビューを表示
+            previewContainer.innerHTML = '';
+            previewContainer.appendChild(ul);
+            
+            // HTMLコード出力
+            codeOutput.value = ul.outerHTML;
+            
+            // JSONデータ出力
+            const jsonData = {
+                version: '1.0',
+                created: new Date().toISOString(),
+                items: linkItems
+            };
+            jsonOutput.value = JSON.stringify(jsonData, null, 2);
+            
+            // ダウンロードボタンのイベントリスナーを設定（リスト生成後に設定）
+            setupDownloadButtons();
+        }
+
+        // ダウンロードボタンのイベントリスナーを設定する関数
+        function setupDownloadButtons() {
+            const downloadHtmlBtn = document.getElementById('download-html-btn');
+            const downloadJsonBtn = document.getElementById('download-json-btn');
+            
+            if (downloadHtmlBtn && downloadJsonBtn) {
+                downloadHtmlBtn.onclick = function(e) {
+                    e.preventDefault();
+                    downloadHtml();
+                };
+                
+                downloadJsonBtn.onclick = function(e) {
+                    e.preventDefault();
+                    downloadJson();
+                };
+            }
+        }
+
+        // HTMLコードコピー関数
+        function copyCode() {
+            const codeOutput = document.getElementById('code-output');
+            codeOutput.select();
+            document.execCommand('copy');
+            
+            // コピー成功メッセージを表示
+            const successMsg = document.getElementById('copy-success');
+            successMsg.style.display = 'block';
+            
+            // 3秒後にメッセージを非表示
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+
+        // JSONデータコピー関数
+        function copyJsonData() {
+            const jsonOutput = document.getElementById('json-output');
+            jsonOutput.select();
+            document.execCommand('copy');
+            
+            // コピー成功メッセージを表示
+            const successMsg = document.getElementById('copy-json-success');
+            successMsg.style.display = 'block';
+            
+            // 3秒後にメッセージを非表示
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+
+        // 現在の入力データを取得する関数
+        function getCurrentData() {
+            const items = document.querySelectorAll('.url-item');
+            const data = [];
+            
+            items.forEach(item => {
+                const url = item.querySelector('.url-input').value.trim();
+                const name = item.querySelector('.name-input').value.trim();
+                
+                if (url) {
+                    data.push({
+                        url: url,
+                        name: name
+                    });
+                }
+            });
+            
+            return data;
+        }
+
+        // データを入力フィールドにセットする関数（重複チェックあり）
+        function setCurrentData(data, skipDuplicates = false) {
+            const container = document.getElementById('url-list');
+            
+            if (!skipDuplicates) {
+                // 既存の項目をクリア（通常の読み込み）
+                container.innerHTML = '';
+                
+                // データがない場合は空の項目を1つ追加
+                if (data.length === 0) {
+                    addUrlItem();
+                    return;
+                }
+            } else {
+                // 重複チェック（反映モード）
+                const existingData = getCurrentData();
+                const existingUrls = new Set(existingData.map(item => item.url.toLowerCase()));
+                const existingNames = new Set(existingData.map(item => item.name.toLowerCase()));
+                
+                // 重複しないデータのみをフィルタリング
+                data = data.filter(item => {
+                    const urlLower = item.url.toLowerCase();
+                    const nameLower = item.name.toLowerCase();
+                    return !existingUrls.has(urlLower) && !existingNames.has(nameLower);
+                });
+                
+                if (data.length === 0) {
+                    alert('追加できる新しい項目がありません。すべて重複しています。');
+                    return;
+                }
+            }
+            
+            // データを基に項目を作成
+            data.forEach(item => {
+                const newItem = document.createElement('div');
+                newItem.className = 'url-item';
+                newItem.innerHTML = `
+                    <input type="text" class="url-input" value="${escapeHtml(item.url)}" placeholder="URL（例: https://example.com）">
+                    <input type="text" class="name-input" value="${escapeHtml(item.name)}" placeholder="タイトル（例: Example Website）">
+                    <button class="remove-btn">削除</button>
+                `;
+                
+                container.appendChild(newItem);
+                setupRemoveButton(newItem.querySelector('.remove-btn'));
+            });
+        }
+
+        // HTMLエスケープ関数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // HTMLダウンロード関数
+        function downloadHtml() {
+            const htmlContent = document.getElementById('code-output').value;
+            
+            if (!htmlContent) {
+                alert('HTMLコードが生成されていません。先にリストを生成してください。');
+                return;
+            }
+            
+            // より完全なHTMLドキュメントとして作成
+            const fullHtml = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link List</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        ul { list-style-type: none; padding: 0; }
+        li { margin: 10px 0; padding: 10px; background-color: #f9f9f9; border-radius: 4px; }
+        a { color: #2196F3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Link List</h1>
+    ${htmlContent}
+</body>
+</html>`;
+            
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHtml));
+            element.setAttribute('download', `link-list-${new Date().toISOString().split('T')[0]}.html`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // JSONダウンロード関数
+        function downloadJson() {
+            const jsonContent = document.getElementById('json-output').value;
+            
+            if (!jsonContent) {
+                alert('JSONデータが生成されていません。先にリストを生成してください。');
+                return;
+            }
+            
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonContent));
+            element.setAttribute('download', `link-list-${new Date().toISOString().split('T')[0]}.json`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // JSON反映関数
+        function reflectJson() {
+            document.getElementById('file-input').click();
+        }
+
+        // ファイル選択処理（自動反映）
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                reflectFromFile(file);
+            }
+        }
+
+        // ファイルからJSON反映する関数
+        function reflectFromFile(file) {
+            if (file.type !== 'application/json') {
+                alert('JSONファイルを選択してください。');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    
+                    // データの形式チェック
+                    if (!jsonData.items || !Array.isArray(jsonData.items)) {
+                        throw new Error('無効なデータ形式です。');
+                    }
+                    
+                    // データの妥当性チェック
+                    const validItems = jsonData.items.filter(item => 
+                        item && typeof item.url === 'string' && item.url.trim() &&
+                        typeof item.name === 'string' && item.name.trim()
+                    );
+                    
+                    if (validItems.length === 0) {
+                        throw new Error('有効なURLデータが見つかりません。');
+                    }
+                    
+                    // 現在のデータがあるかチェック
+                    const currentData = getCurrentData();
+                    const hasCurrentData = currentData.length > 0;
+                    
+                    if (hasCurrentData) {
+                        // 既存データがある場合は重複チェックして追加
+                        setCurrentData(validItems, true);
+                        
+                        // 反映成功メッセージを表示
+                        const successMsg = document.getElementById('reflect-success');
+                        successMsg.textContent = `${validItems.length}件のうち、重複しない項目が反映されました！`;
+                        successMsg.style.display = 'block';
+                        setTimeout(() => {
+                            successMsg.style.display = 'none';
+                        }, 3000);
+                    } else {
+                        // 既存データがない場合は全て追加
+                        setCurrentData(validItems, false);
+                        
+                        // 反映成功メッセージを表示
+                        const successMsg = document.getElementById('reflect-success');
+                        successMsg.textContent = `${validItems.length}件の項目が反映されました！`;
+                        successMsg.style.display = 'block';
+                        setTimeout(() => {
+                            successMsg.style.display = 'none';
+                        }, 3000);
+                    }
+                    
+                } catch (error) {
+                    alert('ファイルの読み込みに失敗しました: ' + error.message);
+                }
+                
+                // ファイル選択をリセット（同じファイルを再選択できるように）
+                event.target.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
