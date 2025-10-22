@@ -1,0 +1,8 @@
+node_modules/
+dist/
+browser-state/
+*.log
+.DS_Store
+*.swp
+*.swo
+.env

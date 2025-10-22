@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "outlook-calendar": {
+      "command": "node",
+      "args": [
+        "/home/user/url-list-generator/outlook-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "HEADLESS": "true",
+        "BROWSER_STATE_DIR": "/home/user/url-list-generator/outlook-mcp-server/browser-state"
+      }
+    }
+  }
+}

@@ -371,6 +371,17 @@
         <p>✏️ 予定をクリックして詳細を表示・編集できます</p>
         <p>💾 データは自動的にブラウザに保存されます</p>
         <p>📤 JSONエクスポートでバックアップを作成できます</p>
+        <p>🔄 <strong>Outlook連携:</strong> エクスポートしたJSONファイルを <code>outlook-mcp-server</code> で同期できます</p>
+        <div class="help-text">
+            <strong>Outlook同期の手順:</strong>
+            <ol>
+                <li>このアプリで「JSONエクスポート」ボタンをクリック</li>
+                <li>ターミナルで: <code>cd outlook-mcp-server</code></li>
+                <li>Outlookにインポート: <code>node sync.js --import ../calendar-events-YYYY-MM-DD.json</code></li>
+                <li>Outlookからエクスポート: <code>node sync.js --export ../calendar-events.json</code></li>
+                <li>このアプリで「JSONインポート」ボタンをクリックして読み込み</li>
+            </ol>
+        </div>
         <div class="success-message" id="success-message"></div>
     </div>
 
